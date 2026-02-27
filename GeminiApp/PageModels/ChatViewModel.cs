@@ -156,7 +156,7 @@ public partial class ChatViewModel : ObservableObject
         var status = await Permissions.RequestAsync<Permissions.Microphone>();
         if (status != PermissionStatus.Granted)
         {
-            await Shell.Current.DisplayAlert("Permiso denegado",
+            await Application.Current!.MainPage!.DisplayAlert("Permiso denegado",
                 "Se necesita acceso al micrófono.", "OK");
             return;
         }
