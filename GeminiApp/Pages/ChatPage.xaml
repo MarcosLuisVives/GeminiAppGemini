@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:GeminiApp.PageModels"
+             xmlns:models="clr-namespace:GeminiApp.Models"
+             xmlns:converters="clr-namespace:GeminiApp.Converters"
+             x:Class="GeminiApp.Pages.ChatPage"
+             Title="Gemini AI Chat"
+             BackgroundColor="#121212">
+
+    <ContentPage.Resources>
+        <converters:BoolToAlignmentConverter x:Key="AlignConv"/>
+        <converters:BoolToColorConverter     x:Key="BubbleColorConv"
+                                             UserColor="#6200EE"
+                                             BotColor="#2A2A2A"/>
+        <converters:BoolToTextColorConverter x:Key="TextColorConv"/>
+        <converters:NullToBoolConverter      x:Key="NullToBool"/>
+    </ContentPage.Resources>
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="⚙" Clicked="OnSettingsClicked"/>
+        <ToolbarItem Text="🗑" Command="{Binding ClearChatCommand}"/>
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="*,Auto">
+
+        <!-- Lista de mensajes -->
+        <CollectionView Grid.Row="0"
+                        x:Name="MessagesView"
+                        ItemsSource="{Binding Messages}"
+                        ItemsUpdatingScrollMode="KeepLastItemInView"
+                        Margin="0,8,0,0">
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:ChatMessage">
+                    <Grid Padding="12,4">
+                        <Border Padding="12,8"
+                                StrokeThickness="0"
+                                BackgroundColor="{Binding IsUser, Converter={StaticResource BubbleColorConv}}"
+                                HorizontalOptions="{Binding IsUser, Converter={StaticResource AlignConv}}"
+                                MaximumWidthRequest="280">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="16"/>
+                            </Border.StrokeShape>
+                            <VerticalStackLayout Spacing="4">
+                                <Image Source="{Binding ImageSource}"
+                                       IsVisible="{Binding HasImage}"
+                                       HeightRequest="160"
+                                       Aspect="AspectFill"/>
+                                <Label Text="{Binding Text}"
+                                       TextColor="{Binding IsUser, Converter={StaticResource TextColorConv}}"
+                                       FontSize="15"
+                                       LineBreakMode="WordWrap"/>
+                                <Label Text="{Binding TimeLabel}"
+                                       TextColor="#888888"
+                                       FontSize="10"
+                                       HorizontalOptions="{Binding IsUser, Converter={StaticResource AlignConv}}"/>
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="12" Padding="40">
+                    <Label Text="🤖" FontSize="64" HorizontalOptions="Center"/>
+                    <Label Text="Gemini AI Assistant"
+                           FontSize="22" FontAttributes="Bold"
+                           TextColor="White" HorizontalOptions="Center"/>
+                    <Label Text="Escribe, dicta o adjunta una imagen"
+                           TextColor="#9E9E9E" FontSize="14"
+                           HorizontalTextAlignment="Center"/>
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+        </CollectionView>
+
+        <!-- Status mientras carga -->
+        <Label Grid.Row="0"
+               Text="{Binding StatusText}"
+               TextColor="#BB86FC"
+               FontSize="12"
+               VerticalOptions="End"
+               HorizontalOptions="Center"
+               Margin="0,0,0,6"
+               IsVisible="{Binding IsBusy}"/>
+
+        <!-- Preview imagen seleccionada -->
+        <Border Grid.Row="0"
+                IsVisible="{Binding SelectedImage, Converter={StaticResource NullToBool}}"
+                BackgroundColor="#2A2A2A"
+                VerticalOptions="End"
+                Margin="8,0,8,60"
+                Padding="8"
+                StrokeThickness="0">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="10"/>
+            </Border.StrokeShape>
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Image Grid.Column="0" Source="{Binding SelectedImage}"
+                       HeightRequest="60" WidthRequest="60" Aspect="AspectFill"/>
+                <Label Grid.Column="1" Text="Imagen lista"
+                       TextColor="#CCCCCC" VerticalOptions="Center" Margin="8,0"/>
+                <Button Grid.Column="2" Text="✕"
+                        Command="{Binding ClearImageCommand}"
+                        BackgroundColor="Transparent"
+                        TextColor="#FF5252" FontSize="18"
+                        WidthRequest="36" HeightRequest="36"/>
+            </Grid>
+        </Border>
+
+        <!-- Barra de entrada -->
+        <Grid Grid.Row="1"
+              BackgroundColor="#1E1E1E"
+              Padding="8,6"
+              ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+
+            <!-- Cámara -->
+            <Button Grid.Column="0" Text="📷" FontSize="20"
+                    Command="{Binding TakePhotoCommand}"
+                    BackgroundColor="Transparent"
+                    Margin="5,5,5,5"
+                    WidthRequest="44" HeightRequest="44"/>
+
+            <!-- Texto -->
+            <Editor Grid.Column="1"
+                    Text="{Binding UserInput}"
+                    Placeholder="Escribe tu mensaje..."
+                    PlaceholderColor="#666666"
+                    TextColor="White"
+                    BackgroundColor="#2A2A2A"
+                    AutoSize="TextChanges"
+                    MaximumHeightRequest="100"
+                    FontSize="15"
+                    Margin="4,0"/>
+
+            <!-- Micrófono -->
+            <Button Grid.Column="2"
+                    Command="{Binding ToggleDictationCommand}"
+                    BackgroundColor="Transparent"
+                    WidthRequest="44" HeightRequest="44"
+                    FontSize="20" Margin="5,5,5,5">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsRecording}" Value="True">
+                        <Setter Property="Text" Value="⏹"/>
+                        <Setter Property="TextColor" Value="#FF5252"/>
+                    </DataTrigger>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsRecording}" Value="False">
+                        <Setter Property="Text" Value="🎤"/>
+                        <Setter Property="TextColor" Value="#BB86FC"/>
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+
+            <!-- Enviar / Cancelar -->
+            <Button Grid.Column="3"
+                    BackgroundColor="Transparent"
+                    WidthRequest="44" HeightRequest="44"
+                    FontSize="20" Margin="5,5,5,5">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsBusy}" Value="False">
+                        <Setter Property="Text" Value="➤"/>
+                        <Setter Property="TextColor" Value="#BB86FC"/>
+                        <Setter Property="Command" Value="{Binding SendCommand}"/>
+                    </DataTrigger>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsBusy}" Value="True">
+                        <Setter Property="Text" Value="⏹"/>
+                        <Setter Property="TextColor" Value="#FF5252"/>
+                        <Setter Property="Command" Value="{Binding CancelCommand}"/>
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+        </Grid>
+
+    </Grid>
+</ContentPage>

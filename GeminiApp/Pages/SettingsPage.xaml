@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:GeminiApp.PageModels"
+             xmlns:converters="clr-namespace:GeminiApp.Converters"
+             x:Class="GeminiApp.Pages.SettingsPage"
+             Title="Configuración"
+             BackgroundColor="#121212"
+             Shell.TitleColor="White">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="16">
+
+            <Label Text="⚙ Ajustes de Gemini"
+                   FontSize="22" FontAttributes="Bold"
+                   TextColor="White"/>
+
+            <!-- API Key -->
+            <Border BackgroundColor="#1E1E1E" Padding="16" StrokeThickness="1" Stroke="#333333">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="API KEY" FontSize="11" TextColor="#BB86FC" FontAttributes="Bold"/>
+                    <Label Text="Obtén tu clave en aistudio.google.com" FontSize="12" TextColor="#9E9E9E"/>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Entry Grid.Column="0"
+                               Text="{Binding ApiKey}"
+                               Placeholder="AIzaSy..."
+                               PlaceholderColor="#555555"
+                               TextColor="White"
+                               BackgroundColor="#2A2A2A"
+                               IsPassword="{Binding ApiKeyVisible, Converter={StaticResource InvBool}}"
+                               FontSize="14"/>
+                        <Button Grid.Column="1"
+                                Command="{Binding ToggleApiKeyVisibilityCommand}"
+                                BackgroundColor="Transparent"
+                                TextColor="#BB86FC"
+                                FontSize="20"
+                                WidthRequest="44" HeightRequest="44">
+                          
+                        </Button>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Modelo -->
+            <Border BackgroundColor="#1E1E1E" Padding="16" StrokeThickness="1" Stroke="#333333">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="MODELO" FontSize="11" TextColor="#BB86FC" FontAttributes="Bold"/>
+                    <Picker ItemsSource="{Binding AvailableModels}"
+                            SelectedItem="{Binding SelectedModel}"
+                            ItemDisplayBinding="{Binding DisplayName}"
+                            TextColor="White"
+                            BackgroundColor="#2A2A2A"
+                            Title="Seleccionar modelo"
+                            TitleColor="#555555"/>
+                </VerticalStackLayout>
+            </Border>
+
+
+            <!-- TTS -->
+            <Border BackgroundColor="#1E1E1E" Padding="16" StrokeThickness="1" Stroke="#333333">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Grid.Column="0" Spacing="2">
+                        <Label Text="TEXTO A VOZ" FontSize="11" TextColor="#BB86FC" FontAttributes="Bold"/>
+                        <Label Text="Leer respuestas en voz alta" FontSize="12" TextColor="#9E9E9E"/>
+                    </VerticalStackLayout>
+                    <Switch Grid.Column="1" IsToggled="{Binding TtsEnabled}"
+                            OnColor="#6200EE" ThumbColor="White" VerticalOptions="Center"/>
+                </Grid>
+            </Border>
+
+            <!-- Guardar -->
+            <Button Text="Guardar configuración"
+                    Command="{Binding SaveCommand}"
+                    BackgroundColor="#6200EE"
+                    TextColor="White"
+                    CornerRadius="12"
+                    FontSize="16"
+                    HeightRequest="52"/>
+
+            <Label Text="{Binding SaveMessage}"
+                   TextColor="#03DAC5"
+                   FontSize="14"
+                   HorizontalOptions="Center"
+                   IsVisible="{Binding IsSaved}"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
